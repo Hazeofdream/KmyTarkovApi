@@ -15,7 +15,7 @@ namespace KmyTarkovConfiguration
     [EFTConfigurationPluginAttributes("https://hub.sp-tarkov.com/files/file/1215-kmy-tarkov-api")]
     public class KmyTarkovConfigurationPlugin : BasePlugin
     {
-        private const string PluginGuid = "com.dustinmoon78.kmytarkovconfiguration";
+        private const string PluginGuid = "com.kmyuhkyuk.kmytarkovconfiguration";
 
         public override void Load()
         {

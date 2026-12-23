@@ -2,7 +2,7 @@
 
 A community port of [kmyuhkyuk's KmyTarkovApi](https://github.com/kmyuhkyuk/KmyTarkovApi),
 adapted to **SPT 5.0** (IL2CPP client, BepInEx 6). Hard dependency of
-[GamePanelHUD](https://github.com/dustinmoon78/GamePanelHUD).
+[GamePanelHUD](https://github.com/kmyuhkyuk/GamePanelHUD).
 
 Upstream last published **1.5.0** for SPT 4.0. No 4.1 or 5.0 build has ever been released upstream.
 The last version for SPT 4.1.6 is commit `be145d9`.
@@ -69,7 +69,7 @@ The bundle of the 4.1 release does not work in SPT 5.0. `Build\bundles` has the 
 | Area | Change |
 |---|---|
 | Target framework | `netstandard2.1` → `net10.0`; plugins are `BasePlugin` with `Load()` |
-| Plugin GUIDs | `com.kmyuhkyuk.*` → `com.dustinmoon78.*` (lowercase; the Forge requires lowercase and the upstream namespace is taken) |
+| Plugin GUIDs | `com.kmyuhkyuk.*` → `com.kmyuhkyuk.*` (lowercase; the Forge requires lowercase and the upstream namespace is taken) |
 | Dependencies | `com.sptushonka.core` `~5.0.0` |
 | Patches and hooks | All go through SPT's `ModulePatch`, plain Harmony patches are not supported in 5.0 |
 | Configuration UI | Its components are injected into il2cpp, the asset bundle is converted to find them |
@@ -99,6 +99,6 @@ on 2026-09-06 without review comments.
 
 Authorization from the original author (2026-11-14, PR #12):
 
-> "I authorize dustinmoon78 to maintain and release version 4.1.6 of GamePanelHUD and
+> "I authorize kmyuhkyuk to maintain and release version 4.1.6 of GamePanelHUD and
 > KmyTarkovApi source, pending the time when I can rewrite the entire GamePanelHUD."
 > — kmyuhkyuk, https://github.com/kmyuhkyuk/GamePanelHUD/pull/12#issuecomment-6875707053

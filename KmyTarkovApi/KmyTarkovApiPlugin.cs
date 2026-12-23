@@ -4,8 +4,8 @@ using KmyTarkovApi.Patches;
 
 namespace KmyTarkovApi
 {
-    [BepInPlugin("com.dustinmoon78.kmytarkovapi", "KmyTarkovApi", "3.0.0")]
-    [BepInDependency("com.dustinmoon78.kmytarkovreflection", ">=3.0.0")]
+    [BepInPlugin("com.kmyuhkyuk.kmytarkovapi", "KmyTarkovApi", "3.0.0")]
+    [BepInDependency("com.kmyuhkyuk.kmytarkovreflection", ">=3.0.0")]
     //Only 5.0.x support
     [BepInDependency("com.sptushonka.core", "~5.0.0")]
     //BepInEx only lists plugins that are already loaded, so EFTPlugins needs these to load first
