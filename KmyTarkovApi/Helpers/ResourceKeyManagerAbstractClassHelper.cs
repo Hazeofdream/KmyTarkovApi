@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using Comfort.Common;
+using Il2CppSystem.Collections.Generic;
 
 namespace KmyTarkovApi.Helpers
 {

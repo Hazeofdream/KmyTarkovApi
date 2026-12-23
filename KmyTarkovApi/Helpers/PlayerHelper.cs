@@ -1,17 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection;
-using System.Reflection.Emit;
-using System.Threading.Tasks;
+using AnimationSystem;
 using EFT;
 using EFT.Ballistics;
 using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using EFT.Quests;
-using HarmonyLib;
-using JetBrains.Annotations;
+using Il2CppSystem.Threading.Tasks;
 using KmyTarkovReflection;
 using UnityEngine;
+using Grid = EFT.InventoryLogic.Grid;
 
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable MemberCanBeMadeStatic.Global
@@ -62,21 +60,19 @@ namespace KmyTarkovApi.Helpers
 
         public readonly RefHelper.HookRef ApplyDamageInfo;
 
-        private readonly Func<Player, EBodyPartColliderType, bool> _refGetBleedBlock;
-
         /// <summary>
-        ///     Fika.Core.Main.Players.ObservedPlayer.ApplyShot
+        ///     Fika.Core.Main.Players.ObservedPlayer.ApplyShot, <see langword="null" /> without Fika
         /// </summary>
-        [CanBeNull] public readonly RefHelper.HookRef ObservedCoopApplyShot;
+        public readonly RefHelper.HookRef ObservedCoopApplyShot;
 
         public readonly RefHelper.HookRef OnBeenKilledByAggressor;
 
         public readonly RefHelper.HookRef OnPhraseTold;
 
         /// <summary>
-        ///     Fika.Core.Main.Players.ObservedPlayer.OnPhraseTold
+        ///     Fika.Core.Main.Players.ObservedPlayer.OnPhraseTold, <see langword="null" /> without Fika
         /// </summary>
-        [CanBeNull] public readonly RefHelper.HookRef ObservedCoopOnPhraseTold;
+        public readonly RefHelper.HookRef ObservedCoopOnPhraseTold;
 
         public readonly RefHelper.HookRef SetPropVisibility;
 
@@ -91,12 +87,6 @@ namespace KmyTarkovApi.Helpers
             OnBeenKilledByAggressor = RefHelper.HookRef.Create(playerType, "OnBeenKilledByAggressor");
             OnPhraseTold = RefHelper.HookRef.Create(playerType, "OnPhraseTold");
             SetPropVisibility = RefHelper.HookRef.Create(playerType, "SetPropVisibility");
-
-            _refGetBleedBlock =
-                AccessTools.MethodDelegate<Func<Player, EBodyPartColliderType, bool>>(
-                    RefTool.GetEftMethod(playerType, AccessTools.allDeclared,
-                        x => x.ReturnType == typeof(bool) && x.ReadMethodBody().ContainsIL(OpCodes.Ldfld,
-                            AccessTools.Field(typeof(SkillManager), "LightVestBleedingProtection"))));
 
             if (EFTVersion.IsFika)
             {
@@ -114,19 +104,20 @@ namespace KmyTarkovApi.Helpers
             Init.Add(this, nameof(OnInit));
         }
 
-        private static async void OnInit(Player __instance, Task __result)
+        private static void OnInit(Player __instance, Task __result)
         {
-            await __result;
-
-            if (__instance.IsYourPlayer)
+            HookTask.Then(__result, () =>
             {
-                Instance.Player = __instance;
-            }
+                if (__instance.IsYourPlayer)
+                {
+                    Instance.Player = __instance;
+                }
+            });
         }
 
         public bool CoopGetBleedBlock(Player instance, EBodyPartColliderType colliderType)
         {
-            return _refGetBleedBlock(instance, colliderType);
+            return instance.IsBleedingBlockedByLightArmor(colliderType);
         }
 
         public class FirearmControllerData
@@ -178,17 +169,20 @@ namespace KmyTarkovApi.Helpers
             {
                 get
                 {
-                    var equipmentSlots = Inventory.Equipment.Slots;
+                    var equipment = Inventory?.Equipment;
 
-                    if (equipmentSlots == null)
+                    if (equipment == null)
                         return null;
 
                     var list = new List<Grid>();
 
-                    foreach (var slot in new[]
-                                 { equipmentSlots[6], equipmentSlots[7], equipmentSlots[8], equipmentSlots[10] })
+                    foreach (var slotName in new[]
+                             {
+                                 EquipmentSlot.TacticalVest, EquipmentSlot.SecuredContainer, EquipmentSlot.Backpack,
+                                 EquipmentSlot.Pockets
+                             })
                     {
-                        if (slot.ContainedItem is CompoundItem gear)
+                        if (equipment.GetSlot(slotName)?.ContainedItem is CompoundItem gear)
                         {
                             foreach (var grid in gear.Grids)
                             {
@@ -252,7 +246,7 @@ namespace KmyTarkovApi.Helpers
             {
                 get
                 {
-                    var questRaidItems = Inventory.QuestRaidItems;
+                    var questRaidItems = Inventory?.QuestRaidItems;
 
                     if (questRaidItems == null)
                         return null;
@@ -339,17 +333,13 @@ namespace KmyTarkovApi.Helpers
                 RefAnimator.GetValue(PlayerHelper.Instance.Player?.UnderbarrelWeaponArmsAnimator);
 
             /// <summary>
-            ///     IAnimator.Animator
+            ///     UnityAnimatorWrapper.Animator
             /// </summary>
             public readonly RefHelper.PropertyRef<object, Animator> RefAnimator;
 
             private WeaponData()
             {
-                RefAnimator = RefHelper.PropertyRef<object, Animator>.Create(
-                    RefTool.GetEftType(x =>
-                        x.GetMethod("CreateAnimatorStateInfoWrapper", RefTool.Public | BindingFlags.Static) != null &&
-                        x.GetProperty("Animator") != null),
-                    "Animator");
+                RefAnimator = RefHelper.PropertyRef<object, Animator>.Create(typeof(UnityAnimatorWrapper), "Animator");
             }
         }
 
@@ -366,83 +356,59 @@ namespace KmyTarkovApi.Helpers
 
             public readonly RefHelper.PropertyRef<IHealthController, ValueStruct> RefEnergy;
 
-            private readonly Func<IHealthController, EBodyPart, bool, ValueStruct> _refGetBodyPartHealth;
-
             /// <summary>
-            ///     Fika.Core.Main.ClientClasses.ClientHealthController.ApplyDamage
+            ///     Fika.Core.Main.ClientClasses.ClientHealthController, <see langword="null" /> without Fika
             /// </summary>
-            private readonly Func<ActiveHealthController, EBodyPart, float, DamageInfo, float>
-                _refCoopApplyDamage;
-
-            /// <summary>
-            ///     Fika.Core.Main.ObservedClasses.ObservedHealthController.Store
-            /// </summary>
-            private readonly
-                Func<NetworkHealthController, Profile.HealthInfo, Profile.HealthInfo>
-                _refObservedCoopStore;
-
             private readonly Type _coopHealthControllerType;
 
             private HealthControllerData()
             {
-                var healthControllerBaseInterfaceType = typeof(IHealthController).GetInterfaces()[0];
+                var baseHealthControllerType = typeof(IBaseHealthController);
 
                 RefHydration =
-                    RefHelper.PropertyRef<IHealthController, ValueStruct>.Create(healthControllerBaseInterfaceType,
-                        "Hydration");
-                RefEnergy = RefHelper.PropertyRef<IHealthController, ValueStruct>.Create(
-                    healthControllerBaseInterfaceType, "Energy");
-
-                var activeHealthControllerBaseType = typeof(ActiveHealthController).BaseType;
-
-                _refGetBodyPartHealth =
-                    RefHelper.ObjectMethodDelegate<Func<IHealthController, EBodyPart, bool, ValueStruct>>(
-                        activeHealthControllerBaseType?.GetMethod("GetBodyPartHealth", RefTool.Public));
+                    RefHelper.PropertyRef<IHealthController, ValueStruct>.Create(baseHealthControllerType, "Hydration");
+                RefEnergy =
+                    RefHelper.PropertyRef<IHealthController, ValueStruct>.Create(baseHealthControllerType, "Energy");
 
                 if (!EFTVersion.IsFika)
                     return;
 
                 _coopHealthControllerType = RefTool.GetPluginType(EFTPlugins.FikaCore,
                     "Fika.Core.Main.ClientClasses.ClientHealthController");
-
-                _refObservedCoopStore =
-                    RefHelper
-                        .ObjectMethodDelegate<Func<NetworkHealthController, Profile.HealthInfo,
-                            Profile.HealthInfo>>(RefTool
-                            .GetPluginType(EFTPlugins.FikaCore,
-                                "Fika.Core.Main.ObservedClasses.ObservedHealthController")
-                            .GetMethod("Store", RefTool.Public));
-
-                _refCoopApplyDamage =
-                    RefHelper
-                        .ObjectMethodDelegate<Func<ActiveHealthController, EBodyPart, float, DamageInfo, float>>(
-                            _coopHealthControllerType.GetMethod("ApplyDamage", RefTool.Public));
             }
 
             public ValueStruct GetBodyPartHealth(IHealthController instance, EBodyPart bodyPart, bool rounded = false)
             {
-                return _refGetBodyPartHealth(instance, bodyPart, rounded);
+                return instance.GetBodyPartHealth(bodyPart, rounded);
             }
 
             public float CoopApplyDamage(ActiveHealthController instance, EBodyPart bodyPart, float damage,
                 DamageInfo damageInfo)
             {
-                return _refCoopApplyDamage(instance, bodyPart, damage, damageInfo);
+                return instance.ApplyDamage(bodyPart, damage, damageInfo);
             }
 
             public ActiveHealthController CoopHealthControllerCreate(Profile.HealthInfo healthInfo,
                 Player player, InventoryController inventoryController,
                 SkillManager skillManager, bool aiHealth)
             {
+                if (_coopHealthControllerType == null)
+                {
+                    throw new InvalidOperationException("Fika is not installed");
+                }
+
                 return (ActiveHealthController)Activator.CreateInstance(_coopHealthControllerType, healthInfo, player,
                     inventoryController,
                     skillManager, aiHealth);
             }
 
+            /// <summary>
+            ///     Fika.Core.Main.ObservedClasses.ObservedHealthController overrides Store
+            /// </summary>
             public Profile.HealthInfo ObservedCoopStore(NetworkHealthController instance,
                 Profile.HealthInfo healthInfo = null)
             {
-                return _refObservedCoopStore(instance, healthInfo);
+                return instance.Store(healthInfo);
             }
         }
 
@@ -494,9 +460,7 @@ namespace KmyTarkovApi.Helpers
             {
                 RefTemplateConditions =
                     RefHelper.FieldRef<ConditionCounterCreator, ConditionCounterCreator.ConditionCounterTemplate>
-                        .Create(EFTVersion.SPTVersion > EFTVersion.Parse("3.11.4")
-                            ? "_templateConditions"
-                            : "_templateConditions");
+                        .Create("_templateConditions");
             }
         }
 

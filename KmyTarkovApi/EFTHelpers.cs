@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Reflection;
 using BepInEx.Logging;
-using JetBrains.Annotations;
 using KmyTarkovApi.Helpers;
 using KmyTarkovReflection;
 using static KmyTarkovApi.Helpers.GameWorldHelper;
@@ -15,7 +14,7 @@ using static KmyTarkovApi.Helpers.SessionHelper;
 
 namespace KmyTarkovApi
 {
-    [MeansImplicitUse]
+    // ReSharper disable once ClassNeverInstantiated.Global
     [AttributeUsage(AttributeTargets.Method)]
     internal class EFTHelperHookAttribute : Attribute
     {

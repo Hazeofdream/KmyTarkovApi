@@ -1,6 +1,5 @@
 ﻿using System;
 using EFT;
-using HarmonyLib;
 using KmyTarkovReflection;
 
 // ReSharper disable MemberCanBePrivate.Global
@@ -25,7 +24,7 @@ namespace KmyTarkovApi.Helpers
         {
             var abstractGameType = typeof(AbstractGame);
 
-            Constructor = RefHelper.HookRef.Create(abstractGameType.GetConstructors(AccessTools.all)[0]);
+            Constructor = RefHelper.HookRef.Create(abstractGameType.GetConstructor(Type.EmptyTypes));
         }
 
         [EFTHelperHook]

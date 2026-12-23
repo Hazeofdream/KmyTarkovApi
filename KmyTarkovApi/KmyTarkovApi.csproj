@@ -1,49 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\SPT5.props" />
+
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>KmyTarkovApi</AssemblyName>
     <RootNamespace>KmyTarkovApi</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <OutputPath>bin\$(Configuration)\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="0Harmony">
-      <HintPath>..\refs\0Harmony.dll</HintPath>
-    </Reference>
-    <Reference Include="AnimationSystem.Types">
-      <HintPath>..\refs\AnimationSystem.Types.dll</HintPath>
-    </Reference>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>..\refs\Assembly-CSharp.dll</HintPath>
-    </Reference>
-    <Reference Include="Comfort">
-      <HintPath>..\refs\Comfort.dll</HintPath>
-    </Reference>
-    <Reference Include="BepInEx">
-      <HintPath>..\refs\BepInEx.dll</HintPath>
-    </Reference>
-    <Reference Include="Mono.Cecil">
-      <HintPath>..\refs\Mono.Cecil.dll</HintPath>
-    </Reference>
-    <Reference Include="MonoMod.RuntimeDetour">
-      <HintPath>..\refs\MonoMod.RuntimeDetour.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine">
-      <HintPath>..\refs\UnityEngine.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.AnimationModule">
-      <HintPath>..\refs\UnityEngine.AnimationModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>..\refs\UnityEngine.CoreModule.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\KmyTarkovReflection\KmyTarkovReflection.csproj" />
+    <ProjectReference Include="..\KmyTarkovReflection\KmyTarkovReflection.csproj" Private="false" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Threading.Tasks;
 using EFT;
+using Il2CppSystem.Threading.Tasks;
 using KmyTarkovReflection;
 
 // ReSharper disable MemberCanBePrivate.Global
@@ -41,9 +41,9 @@ namespace KmyTarkovApi.Helpers
             Execute.Add(this, nameof(OnExecute));
         }
 
-        private static async void OnExecute(Task<MainMenuShowOperation> __result)
+        private static void OnExecute(Task<MainMenuShowOperation> __result)
         {
-            Instance.MainMenuControllerClass = await __result;
+            HookTask.Then(__result, mainMenu => Instance.MainMenuControllerClass = mainMenu);
         }
     }
 }

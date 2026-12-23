@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
+using System.Linq;
 using System.Threading.Tasks;
 using Diz.Jobs;
 using EFT;
 using KmyTarkovReflection;
+using SPTushonka.Reflection.Il2Cpp;
+using CancellationToken = Il2CppSystem.Threading.CancellationToken;
 
+// ReSharper disable MemberCanBeMadeStatic.Global
 // ReSharper disable UnusedMember.Global
 
 namespace KmyTarkovApi.Helpers
@@ -23,28 +26,11 @@ namespace KmyTarkovApi.Helpers
 
         public readonly RefHelper.HookRef Constructor;
 
-        private readonly
-            Func<ObjectsFactory, ObjectsFactory.PoolsCategory, ObjectsFactory.AssemblyType, ICollection<ResourceKey>, YieldDelegate,
-                IProgress<InitLevelProgress>,
-                CancellationToken, Task> _refLoadBundlesAndCreatePools;
-
         private PoolManagerClassHelper()
         {
-            var poolManagerClassType = typeof(ObjectsFactory);
-
-            _refLoadBundlesAndCreatePools = RefHelper
-                .ObjectMethodDelegate<Func<ObjectsFactory, ObjectsFactory.PoolsCategory,
-                    ObjectsFactory.AssemblyType, ICollection<ResourceKey>, YieldDelegate, IProgress<InitLevelProgress>,
-                    CancellationToken, Task>>(poolManagerClassType.GetMethod("LoadBundlesAndCreatePools",
-                    RefTool.Public, null,
-                    new[]
-                    {
-                        typeof(ObjectsFactory.PoolsCategory), typeof(ObjectsFactory.AssemblyType),
-                        typeof(ICollection<ResourceKey>), typeof(YieldDelegate), typeof(IProgress<InitLevelProgress>),
-                        typeof(CancellationToken)
-                    }, null));
-
-            Constructor = RefHelper.HookRef.Create(poolManagerClassType.GetConstructors()[0]);
+            //The interop adds constructors of its own, one takes the pointer to the object
+            Constructor = RefHelper.HookRef.Create(typeof(ObjectsFactory).GetConstructors()
+                .Single(x => x.GetParameters().FirstOrDefault()?.Name == "easyAssets"));
         }
 
         [EFTHelperHook]
@@ -60,10 +46,11 @@ namespace KmyTarkovApi.Helpers
 
         public Task LoadBundlesAndCreatePools(ObjectsFactory instance, ObjectsFactory.PoolsCategory poolsCategory,
             ObjectsFactory.AssemblyType assemblyType, ICollection<ResourceKey> resources, YieldDelegate yield,
-            IProgress<InitLevelProgress> progress = null,
-            CancellationToken ct = default)
+            Il2CppSystem.IProgress<InitLevelProgress> progress = null, CancellationToken ct = null)
         {
-            return _refLoadBundlesAndCreatePools(instance, poolsCategory, assemblyType, resources, yield, progress, ct);
+            return instance.LoadBundlesAndCreatePools(poolsCategory, assemblyType,
+                resources.ToIl2CppList().Cast<Il2CppSystem.Collections.Generic.ICollection<ResourceKey>>(), yield,
+                progress, ct ?? CancellationToken.None).AsManaged();
         }
 
         public class JobPriorityData

@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using BepInEx.Configuration;
+using BepInEx.Unity.IL2CPP.Configuration;
 using EFT;
 using KmyTarkovConfiguration.AcceptableValue;
 using KmyTarkovConfiguration.Helpers;
@@ -85,7 +86,12 @@ namespace KmyTarkovConfiguration.Models
                     LocalizedHelper.CurrentLanguage = "Zh";
                     break;
                 default:
-                    LocalizedHelper.CurrentLanguage = LocalizedHelper.LanguageNamesDictionary[gameLanguage];
+                    //Also called before the game has a language, and with languages this mod doesn't know
+                    LocalizedHelper.CurrentLanguage =
+                        gameLanguage != null &&
+                        LocalizedHelper.LanguageNamesDictionary.TryGetValue(gameLanguage, out var language)
+                            ? language
+                            : "En";
                     break;
             }
         }
