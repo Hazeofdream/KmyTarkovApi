@@ -1,10 +1,10 @@
 <Project>
   <!--
     Shared settings of the four shipped projects. Imported explicitly instead of being named
-    Directory.Build.props, because Build/ and ConfigurationTest/ are legacy net472 projects that must not pick it up.
+    Directory.Build.props, because ConfigurationTest/ is a legacy net472 project that must not pick it up.
 
     SPTPath is the SPT 5.0 install to compile against. Start the game once first: BepInEx\interop is generated then.
-      dotnet build KmyTarkovApi.sln -c Release -p:SPTPath="C:\SPT"
+      dotnet build -p:SPTPath="C:\SPT"
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

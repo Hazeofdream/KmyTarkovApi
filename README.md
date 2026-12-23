@@ -22,9 +22,11 @@ The last version for SPT 4.1.6 is commit `be145d9`.
 | `KmyTarkovUtils` | `KmyTarkovUtils.dll` | Update manager, MonoBehaviour utils |
 | `KmyTarkovConfiguration` | `KmyTarkovConfiguration.dll` | In-game configuration UI (default key: Home) |
 
-The projects in `Build/` and `ConfigurationTest/` are kept unchanged from upstream but are
-**not** part of `KmyTarkovApi.sln`: they are still `ToolsVersion 15.0` / `net472`
-projects (upstream's packer and a dev tool) and produce nothing that ships.
+`Build/Build.csproj` packs the mod after every build of the solution. It replaces upstream's packer, whose
+`Program.cs`, `App.config` and `packages.config` are no longer used.
+
+`ConfigurationTest/` is upstream's dev tool, kept unchanged. It is **not** part of `KmyTarkovApi.sln` and doesn't build:
+it is still a `ToolsVersion 15.0` / `net472` project.
 
 ---
 
@@ -43,21 +45,33 @@ repository, and none of those assemblies may be redistributed.
 ### 2. Build
 
 ```powershell
-dotnet build KmyTarkovApi.sln -c Release -p:SPTPath="C:\SPT"
+dotnet build -p:SPTPath="C:\SPT"
 ```
 
-Output: `<Project>\bin\Release\*.dll`. HtmlAgilityPack comes from nuget.org.
+This builds Release, `Directory.Build.rsp` makes it the default. Add `-c Debug` for a debug build.
+
+Output, written by `Build/Build.csproj`. HtmlAgilityPack comes from nuget.org.
+
+| Path | Content |
+|---|---|
+| `bin\Release\BepInEx\plugins\KmyTarkovApi\` | The mod, laid out as it is installed |
+| `KmyTarkovApi.zip` | The same, packed. Every build overwrites it, a debug build too |
+
+The projects also keep their DLLs in `<Project>\bin\Release\`. GamePanelHUD compiles against those if this mod isn't
+installed in the SPT folder.
 
 ### 3. Install
 
-`BepInEx/plugins/kmyuhkyuk-KmyTarkovApi/` needs:
+Extract the zip into the SPT folder. It puts these into `BepInEx\plugins\KmyTarkovApi\`:
 
 | File | From |
 |---|---|
-| `KmyTarkovApi.dll`, `KmyTarkovReflection.dll`, `KmyTarkovUtils.dll`, `KmyTarkovConfiguration.dll` | `<Project>\bin\Release\` |
-| `HtmlAgilityPack.dll` | `KmyTarkovConfiguration\bin\Release\` |
+| `KmyTarkovApi.dll`, `KmyTarkovReflection.dll`, `KmyTarkovUtils.dll`, `KmyTarkovConfiguration.dll` | Their projects |
+| `HtmlAgilityPack.dll` | nuget.org |
 | `bundles\kmytarkovconfiguration.bundle` | `Build\bundles\` |
 | `localized\*.json` | `Build\localized\` |
+
+If an older version is installed in `BepInEx\plugins\kmyuhkyuk-KmyTarkovApi\`, delete that folder first.
 
 The bundle of the 4.1 release does not work in SPT 5.0. `Build\bundles` has the converted one, made with
 `python tools/convert-bundle.py <4.1 bundle> <output>`. `Crc32.NET.dll` is no longer needed.
@@ -69,7 +83,7 @@ The bundle of the 4.1 release does not work in SPT 5.0. `Build\bundles` has the 
 | Area | Change |
 |---|---|
 | Target framework | `netstandard2.1` → `net10.0`; plugins are `BasePlugin` with `Load()` |
-| Plugin GUIDs | `com.kmyuhkyuk.*` → `com.kmyuhkyuk.*` (lowercase; the Forge requires lowercase and the upstream namespace is taken) |
+| Plugin GUIDs | `com.dustimoon18.*` → `com.kmyuhkyuk.*` (lowercase; the Forge requires lowercase and the upstream namespace is taken) |
 | Dependencies | `com.sptushonka.core` `~5.0.0` |
 | Patches and hooks | All go through SPT's `ModulePatch`, plain Harmony patches are not supported in 5.0 |
 | Configuration UI | Its components are injected into il2cpp, the asset bundle is converted to find them |

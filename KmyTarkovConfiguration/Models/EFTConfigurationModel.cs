@@ -33,7 +33,7 @@ namespace KmyTarkovConfiguration.Models
 
         public readonly GameObject EFTConfigurationPublic = new GameObject("KmyTarkovConfigurationPublic");
 
-        public readonly string ModPath = Path.Combine(BepInEx.Paths.PluginPath, "kmyuhkyuk-KmyTarkovApi");
+        public readonly string ModPath;
 
         public readonly PluginInfo Info;
 
@@ -45,6 +45,8 @@ namespace KmyTarkovConfiguration.Models
         {
             Info = info;
             ModName = modName;
+            //The bundles are next to the plugin, whatever the folder is called
+            ModPath = Path.GetDirectoryName(info.Location);
 
             var canvas = EFTConfigurationPublic.AddComponent<Canvas>();
             EFTConfigurationPublic.AddComponent<CanvasScaler>();

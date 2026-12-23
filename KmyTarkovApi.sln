@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KmyTarkovUtils", "KmyTarkov
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KmyTarkovConfiguration", "KmyTarkovConfiguration\KmyTarkovConfiguration.csproj", "{279303EE-9C6C-4FCF-B5A4-9C8AB69FFF3E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Build", "Build\Build.csproj", "{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,14 @@ Global
 		{279303EE-9C6C-4FCF-B5A4-9C8AB69FFF3E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{279303EE-9C6C-4FCF-B5A4-9C8AB69FFF3E}.UNITY_EDITOR|Any CPU.ActiveCfg = UNITY_EDITOR|Any CPU
 		{279303EE-9C6C-4FCF-B5A4-9C8AB69FFF3E}.UNITY_EDITOR|Any CPU.Build.0 = UNITY_EDITOR|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.Preview|Any CPU.ActiveCfg = Preview|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.Preview|Any CPU.Build.0 = Preview|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.UNITY_EDITOR|Any CPU.ActiveCfg = UNITY_EDITOR|Any CPU
+		{12F7784B-64F5-4B86-B9BA-96EB14C5F92F}.UNITY_EDITOR|Any CPU.Build.0 = UNITY_EDITOR|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
