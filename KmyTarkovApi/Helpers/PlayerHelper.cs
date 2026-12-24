@@ -65,6 +65,14 @@ namespace KmyTarkovApi.Helpers
         /// </summary>
         public readonly RefHelper.HookRef ObservedCoopApplyShot;
 
+        /// <summary>
+        ///     Fika.Core.Main.Players.ObservedPlayer.ApplyClientShot, <see langword="null" /> without Fika
+        /// </summary>
+        /// <remarks>
+        ///     Runs instead of <see cref="ObservedCoopApplyShot" /> when this client isn't the host
+        /// </remarks>
+        public readonly RefHelper.HookRef ObservedCoopApplyClientShot;
+
         public readonly RefHelper.HookRef OnBeenKilledByAggressor;
 
         public readonly RefHelper.HookRef OnPhraseTold;
@@ -94,6 +102,7 @@ namespace KmyTarkovApi.Helpers
                     "Fika.Core.Main.Players.ObservedPlayer");
 
                 ObservedCoopApplyShot = RefHelper.HookRef.Create(observedCoopPlayerType, "ApplyShot");
+                ObservedCoopApplyClientShot = RefHelper.HookRef.Create(observedCoopPlayerType, "ApplyClientShot");
                 ObservedCoopOnPhraseTold = RefHelper.HookRef.Create(observedCoopPlayerType, "OnPhraseTold");
             }
         }
